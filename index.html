@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f8fc" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FiberCheck" />
+  <title>FiberCheck — ตรวจรับงานไฟเบอร์ออปติก</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style id="report-page-style">@page { size: A4 landscape; margin: 10mm; }</style>
+</head>
+<body>
+  <section id="auth-screen" class="auth-screen" hidden><div class="auth-card"><div class="brand-mark">F</div><div class="eyebrow">TEAM WORKSPACE</div><h1>เข้าสู่ระบบ FiberCheck</h1><p>ลงชื่อเข้าใช้ด้วยบัญชีที่ผู้ดูแลเชิญ เพื่อดูข้อมูลโครงการร่วมกัน</p><form id="login-form"><label>อีเมล<input name="email" type="email" autocomplete="username" required placeholder="name@company.com"></label><label>รหัสผ่าน<input name="password" type="password" autocomplete="current-password" required placeholder="รหัสผ่าน"></label><button class="button primary" type="submit">เข้าสู่ระบบ</button></form><div id="auth-message" class="auth-message"></div></div></section>
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">F</span><span>Fiber<span class="brand-light">Check</span><small>FIELD INSPECTION</small></span></a>
+    <div class="nav-label">เมนูหลัก</div>
+    <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> ภาพรวมโครงการ</button>
+    <button class="nav-item" data-view="tests"><span class="nav-icon">⌁</span> ผลทดสอบทั้งหมด</button>
+    <div class="sidebar-bottom"><div class="avatar">FC</div><div><b>ทีมตรวจรับงาน</b><small>ผู้ตรวจหน้างาน</small></div><span class="dots">···</span></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div class="crumb">Workspace <span>/</span> <b id="crumb-title">ภาพรวมโครงการ</b></div><div class="top-actions"><span id="connection-state" class="connection-state">ข้อมูลเก็บในเครื่องนี้</span><button id="backup-data" class="icon-button">สำรองข้อมูล</button><button id="import-data" class="icon-button">นำเข้าข้อมูล</button><input id="import-file" type="file" accept=".json,application/json" hidden /><button id="install-app" class="icon-button install-button">ติดตั้งแอป</button><span class="today" id="today"></span><button id="sign-out" class="icon-button hidden">ออกจากระบบ</button><div class="avatar small">FC</div></div></header>
+    <section class="page-head"><div><div class="eyebrow"><span class="live-dot"></span> FIELD OPERATIONS</div><h1 id="page-title">ภาพรวมโครงการ</h1><p>ติดตามการตรวจรับระบบไฟเบอร์ออปติกและผลทดสอบรายคอร์</p></div><button class="button primary" id="add-project"><span>＋</span> เพิ่มโครงการ</button></section>
+    <section class="stats" id="stats"></section>
+    <section class="panel projects-panel" id="overview-view">
+      <div class="panel-head"><div><h2>โครงการทั้งหมด</h2><p>จัดการข้อมูลและติดตามความคืบหน้าการตรวจ</p></div><div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="ค้นหาชื่อโครงการ..." /></div></div>
+      <div id="project-list"></div>
+    </section>
+    <section class="panel hidden" id="tests-view"><div class="panel-head"><div><h2>ผลทดสอบทั้งหมด</h2><p>รายการบันทึกผลการวัดสัญญาณรายคอร์</p></div><div class="search-wrap"><span>⌕</span><input id="test-search" type="search" placeholder="ค้นหาโครงการ / คอร์..." /></div></div><div id="all-tests"></div></section>
+    <footer>FiberCheck <span>•</span> ระบบบันทึกการตรวจรับงานภาคสนาม</footer>
+  </main>
+
+  <dialog id="project-dialog"><form id="project-form" method="dialog"><div class="dialog-head"><div><div class="eyebrow">NEW PROJECT</div><h2>เพิ่มโครงการตรวจรับ</h2></div><button type="button" class="close" data-close>×</button></div><div class="form-grid">
+    <label>รหัสโครงการ / FM-ID<input name="code" required placeholder="เช่น 1605" /></label><label>ชื่อโครงการ<input name="name" required placeholder="เช่น เมโทร พหล" /></label>
+    <label>จำนวนอาคาร<input name="buildings" type="number" min="1" value="1" required /></label><label>จำนวนชั้น<input name="floors" type="number" min="1" value="8" required /></label>
+    <label>บ้านเลขที่เริ่มต้น<input name="houseStart" required placeholder="เช่น 101" /></label><label>บ้านเลขที่สิ้นสุด<input name="houseEnd" required placeholder="เช่น 1808" /></label><label class="wide">ค่าสัญญาณ Loss ต้องไม่เกิน (dB)<input name="maxLoss" type="number" min="0" step="0.01" placeholder="ใส่เกณฑ์มาตรฐาน เช่น 0.50" /></label>
+    <label class="wide">สถานะการตรวจ<select name="status"><option>รอตรวจ</option><option>ผ่าน</option><option>ไม่ผ่าน</option></select></label><label class="wide">ไม่ผ่านเพราะอะไร<textarea name="failReason" rows="2" placeholder="ระบุสาเหตุเมื่อไม่ผ่าน"></textarea></label>
+  </div><div class="dialog-actions"><button type="button" class="button secondary" data-close>ยกเลิก</button><button class="button primary">บันทึกโครงการ</button></div></form></dialog>
+
+  <dialog id="detail-dialog"><div id="detail-content"></div></dialog>
+  <dialog id="import-dialog"><div class="import-card"><div class="dialog-head"><div><div class="eyebrow">DATA TRANSFER</div><h2>นำเข้าข้อมูลสำรอง</h2></div><button type="button" class="close" data-close>×</button></div><p id="import-summary"></p><p class="import-note">แทนที่ข้อมูลเดิมจะเขียนทับข้อมูลในเครื่องนี้ ส่วนผสานข้อมูลจะเพิ่มหรืออัปเดตรายการที่มีรหัสตรงกัน</p><div class="dialog-actions"><button type="button" class="button secondary" data-close>ยกเลิก</button><button type="button" class="button secondary" id="merge-import">ผสานข้อมูล</button><button type="button" class="button primary" id="replace-import">แทนที่ข้อมูลเดิม</button></div></div></dialog>
+  <dialog id="test-dialog" class="test-dialog"><form id="test-form" method="dialog"><div class="dialog-head"><div><div class="eyebrow">FIELD TEST</div><h2>บันทึกผลทดสอบ</h2><p id="test-project-label"></p></div><button type="button" class="close" data-close>×</button></div><input type="hidden" name="projectId"/><div class="batch-meta"><label>เกณฑ์ Loss ต้องไม่เกิน (dB)<input name="maxLoss" type="number" min="0" step="0.01" placeholder="ยังไม่กำหนดเกณฑ์" /></label><label>ไม่ผ่านเพราะอะไร<input name="failReason" placeholder="ระบุสาเหตุเพิ่มเติมเมื่อไม่ผ่าน" /></label></div><div class="table-scroll"><table class="entry-table"><thead><tr><th>Projectcode</th><th>อาคาร</th><th>ชั้น</th><th>คอร์</th><th>ค่าเริ่มต้น (Tx)</th><th>ค่า Rx</th><th>ค่า Loss</th><th>ผลตรวจคอร์</th><th></th></tr></thead><tbody id="entry-rows"></tbody></table></div><div class="entry-controls"><button type="button" class="button secondary" id="add-row">＋ เพิ่มคอร์</button><button type="button" class="button secondary" id="copy-row">▣ คัดลอกแถวก่อนหน้า</button><span>Rx = Tx + Loss · Loss = Rx − Tx · ผลตรวจแก้ไขได้</span></div><label class="upload-label photo-upload">รูปถ่ายหน้างาน<input name="photos" type="file" accept="image/*" capture="environment" multiple /><small>เลือกรูปหน้างานได้สูงสุด 5 รูป</small><div id="photo-preview" class="photo-preview"></div></label><div class="dialog-actions"><button type="button" class="button secondary" data-close>ยกเลิก</button><button class="button primary">บันทึกชุดทดสอบ</button></div></form></dialog>
+  <script src="cloud-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
